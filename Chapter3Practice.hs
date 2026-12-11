@@ -92,3 +92,19 @@ intersperse :: a -> [[a]] -> [a]
 intersperse _ [] = []
 intersperse i (x:[]) = x 
 intersperse i (x:xs) = x ++ [i] ++ intersperse i xs
+
+data Tree a = Node a (Tree a) (Tree a)
+             | Empty
+               deriving (Show)
+
+traverseTree (Node a n1 Empty) = n1
+traverseTree (Node a Empty n2) = n2
+
+
+treeHeight Empty = 0
+treeHeight a = heightSupport a 1
+              where
+                heightSupport (Node a Empty Empty) n = n     
+                heightSupport (Node a Empty n2) n = heightSupport n2 (n+1)
+                heightSupport (Node a n1 Empty ) n = heightSupport n1 (n+1)
+                heightSupport (Node a n1 n2) n = heightSupport (Node a n1 n2) (n+1)
