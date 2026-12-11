@@ -1,0 +1,84 @@
+myLength :: [a] -> Int 
+lengthSupport :: Int -> [a] -> Int
+-- myLength x = lengthSupport 0 x
+--             where 
+--                 lengthSupport n (x:xs)
+--                     | x == [] = 0
+--                     | xs == [] = 1
+--                     |otherwise = lengthSupport (n+1)(xs)
+
+myLength [] = 0
+myLength x = lengthSupport 1 x
+
+lengthSupport n (x:[]) = n
+lengthSupport n (x:xs) = lengthSupport (n+1) xs
+
+-- listSum n [] = n
+-- listSum n (x:xs) = listSum (n+x) xs
+
+
+listMean (x:xs) = listSum x xs/(fromIntegral (length (x:xs)))
+                 where
+                    listSum n [] = n
+                    listSum n (x:xs) = listSum (n+x) xs
+
+toPalindrome (x:xs) = palindromeHelper (x:xs) (x:xs) []
+                     where
+                        palindromeHelper (x:xs) [] (y:ys) = (x:xs) ++ (y:ys) --I had (y:xs) here for some reason... 
+                        palindromeHelper (x:xs) (y:ys) (z) = palindromeHelper (x:xs) (ys) (y:z)
+
+
+
+removeLast (x:xs) = removeSupport (x:xs) []
+               where
+                  removeSupport (x:xs) y
+                               | xs == [] = y
+                               | otherwise = removeSupport (xs) (y ++ [x])
+
+isPalindrome [] = True
+isPalindrome x 
+              | length x == 1 = False
+isPalindrome (x:xs) 
+                  | x == last xs = isPalindrome (removeLast xs)
+                  | otherwise = False
+
+check (x:xs) = xs
+
+-- sortByLength :: [[a]] -> [[a]]
+-- sortByLength [] = []
+-- sortByLength (x:xs) = supportSort xs x
+--                          where
+--                            supportSort _ [] = []
+--                            supportSort (x:[]) y 
+--                                | length x > length y = [y] ++ [x]
+--                                | otherwise = [x] ++ [y]
+--                            supportSort (x:xs) y
+--                                | length x > length y =  sortByLength (xs ++ [y] ++ [x])
+--                                | otherwise = sortByLength (xs ++ [x] ++ [y])
+
+sortByLength [] = []
+sortByLength (x:xs) = support x (customHead xs) (customTail xs) [] (x:xs)
+
+support x y (a:as) [] (l:ls)
+        | length x < length y = support y a as [x] (l:ls)
+        | length y < length x = support x a as [y] (l:ls)
+support x [] _ z _ = insertInOrd x z
+support x y (a:as) z (l:ls) 
+        | elem x z = support l (customHead ls) ls z ls
+        | length x < length y = support y a as (insertInOrd x z) (l:ls)
+        | length y < length x = support x a as (insertInOrd y z) (l:ls)
+support x y [] z _ 
+        | length x < length y = insertInOrd y (insertInOrd x z)
+        | otherwise = insertInOrd x (insertInOrd y z)
+support [] _ _ z _ = z
+
+insertInOrd x [] = [x]
+insertInOrd x (y:ys) 
+        | length x < length y = [x] ++ (y:ys)
+        | otherwise = [y] ++ insertInOrd x ys
+
+customHead [] = []
+customHead (x:xs) = x
+
+customTail [] = []
+customTail (x:xs) = xs
