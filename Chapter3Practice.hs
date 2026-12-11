@@ -59,14 +59,18 @@ check (x:xs) = xs
 sortByLength [] = []
 sortByLength (x:xs) = support x (customHead xs) (customTail xs) [] (x:xs)
 
+-- first iteration, puts in z, the list to be returned in the end, the smaller list between x and y
 support x y (a:as) [] (l:ls)
         | length x < length y = support y a as [x] (l:ls)
         | length y < length x = support x a as [y] (l:ls)
+-- if nothing else is left but x
 support x [] _ z _ = insertInOrd x z
+-- the middle iterations, go through the list and insert the elements in order
 support x y (a:as) z (l:ls) 
         | elem x z = support l (customHead ls) ls z ls
         | length x < length y = support y a as (insertInOrd x z) (l:ls)
         | length y < length x = support x a as (insertInOrd y z) (l:ls)
+-- if there is only one list left in y and you still have x
 support x y [] z _ 
         | length x < length y = insertInOrd y (insertInOrd x z)
         | otherwise = insertInOrd x (insertInOrd y z)
@@ -82,3 +86,9 @@ customHead (x:xs) = x
 
 customTail [] = []
 customTail (x:xs) = xs
+
+intersperse :: a -> [[a]] -> [a]
+
+intersperse _ [] = []
+intersperse i (x:[]) = x 
+intersperse i (x:xs) = x ++ [i] ++ intersperse i xs
