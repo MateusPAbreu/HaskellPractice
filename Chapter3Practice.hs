@@ -108,3 +108,16 @@ treeHeight a = heightSupport a 1
                 heightSupport (Node a Empty n2) n = heightSupport n2 (n+1)
                 heightSupport (Node a n1 Empty ) n = heightSupport n1 (n+1)
                 heightSupport (Node a n1 n2) n = heightSupport (Node a n1 n2) (n+1)
+
+data Direction a b c = LineLeft a b c
+                     | LineRight a b c
+                     | LineStraight a b c
+                       deriving (Show)
+
+
+-- https://stackoverflow.com/questions/17592800/how-to-find-the-orientation-of-three-points-in-a-two-dimensional-space-given-coo
+
+calculateDirection (ax, ay) (bx, by) (cx, cy) 
+                   | (ay-by) * (cx-ax) - (bx-ax) * (cy-by) == 0 = LineStraight (ax, ay) (bx, by) (cx, cy) 
+                   | (ay-by) * (cx-ax) - (bx-ax) * (cy-by) > 0 = LineRight (ax, ay) (bx, by) (cx, cy) 
+                   | (ay-by) * (cx-ax) - (bx-ax) * (cy-by) < 0 = LineLeft (ax, ay) (bx, by) (cx, cy) 
