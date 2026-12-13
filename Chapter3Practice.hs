@@ -121,3 +121,12 @@ calculateDirection (ax, ay) (bx, by) (cx, cy)
                    | (ay-by) * (cx-ax) - (bx-ax) * (cy-by) == 0 = LineStraight (ax, ay) (bx, by) (cx, cy) 
                    | (ay-by) * (cx-ax) - (bx-ax) * (cy-by) > 0 = LineRight (ax, ay) (bx, by) (cx, cy) 
                    | (ay-by) * (cx-ax) - (bx-ax) * (cy-by) < 0 = LineLeft (ax, ay) (bx, by) (cx, cy) 
+
+-- listToDirections :: [(Int, Int), (Int, Int), (Int, Int)] -> [Direction Int Int Int]
+listToDirections [] = []
+listToDirections x 
+                    | length x <= 2 = []
+                    | otherwise = convert x [] 
+                           where
+                                convert (_:_:[]) n = n
+                                convert (x:xs) n  = convert xs (n ++ [(calculateDirection x (xs !! 0) (xs !! 1))]) 
