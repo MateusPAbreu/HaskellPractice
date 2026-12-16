@@ -134,7 +134,6 @@ listToDirections x
                                 convert (_:_:[]) n = n
                                 convert (x:xs) n  = convert xs (n ++ [(calculateDirection x (xs !! 0) (xs !! 1))]) 
 
-points = [(0,0),(1,0),(1,1),(2,1),(2,0),(-1,0)]
 
 -- lowestCoordinate [] = []
 lowestCoordinate (x:xs) = lowestSupport x xs 
@@ -149,9 +148,23 @@ checkIfLeft dir a b c = if dir a b c == LineLeft a b c
                         then True
                         else False
 
+
+points = [(0,0),(1,0),(1,1),(2,1),(2,0),(-1,0)]
 lowestY = lowestCoordinate points;
 sortedPoints = sort points
-sortedDirections = listToDirections sortedPoints
+-- sortedDirections = listToDirections sortedPoints
+testPoints = [(0,1),(1,1),(2,2)]
+sortedTP = sort testPoints
+-- need to make a get x and get y from directions
 
 
--- grahamScan (x:xs)
+grahamScan [] = listToDirections []
+grahamScan (x:xs) = grahamScanSupport (x:xs) []
+                     where 
+                        grahamScanSupport [] y = listToDirections y
+                        grahamScanSupport (x:[]) y = listToDirections (y ++ [x])
+                        grahamScanSupport (x:z:[]) y = listToDirections (y ++ [x] ++ [z]) --y represents the stack in this case
+                        grahamScanSupport (x:xs) y
+                            | checkIfLeft calculateDirection x (xs !!0) (xs!!1) = grahamScanSupport xs (y++ [x])
+                            | length y > 1 && (snd x) <= 0 && (snd (xs!!0)) <= 0 && (snd (xs!!1) ) <=0 = grahamScanSupport xs (x:y)
+                            | otherwise = grahamScanSupport xs (y++ [x])
