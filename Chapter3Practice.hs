@@ -1,3 +1,6 @@
+import Data.List (sortBy, sort)
+import Data.Ord (comparing)
+
 myLength :: [a] -> Int 
 lengthSupport :: Int -> [a] -> Int
 -- myLength x = lengthSupport 0 x
@@ -112,7 +115,7 @@ treeHeight a = heightSupport a 1
 data Direction a b c = LineLeft a b c
                      | LineRight a b c
                      | LineStraight a b c
-                       deriving (Show)
+                       deriving (Show, Eq)
 
 
 -- https://stackoverflow.com/questions/17592800/how-to-find-the-orientation-of-three-points-in-a-two-dimensional-space-given-coo
@@ -130,3 +133,25 @@ listToDirections x
                            where
                                 convert (_:_:[]) n = n
                                 convert (x:xs) n  = convert xs (n ++ [(calculateDirection x (xs !! 0) (xs !! 1))]) 
+
+points = [(0,0),(1,0),(1,1),(2,1),(2,0),(-1,0)]
+
+-- lowestCoordinate [] = []
+lowestCoordinate (x:xs) = lowestSupport x xs 
+                   where
+                        lowestSupport (ax, ay) []  = (ax, ay)
+                        lowestSupport (ax, ay) ((bx,by):xs) 
+                             | ay < by = lowestSupport (ax, ay) xs
+                             | ay == by && ax < bx = lowestSupport (ax, ay) xs
+                             | otherwise = lowestSupport (bx, by) xs
+
+checkIfLeft dir a b c = if dir a b c == LineLeft a b c
+                        then True
+                        else False
+
+lowestY = lowestCoordinate points;
+sortedPoints = sort points
+sortedDirections = listToDirections sortedPoints
+
+
+-- grahamScan (x:xs)
