@@ -1,5 +1,6 @@
 import Data.List (sortBy, sort)
 import Data.Ord (comparing)
+-- import Data.Stack (stack)
 
 myLength :: [a] -> Int 
 lengthSupport :: Int -> [a] -> Int
@@ -153,18 +154,25 @@ points = [(0,0),(1,0),(1,1),(2,1),(2,0),(-1,0)]
 lowestY = lowestCoordinate points;
 sortedPoints = sort points
 -- sortedDirections = listToDirections sortedPoints
-testPoints = [(0,1),(1,1),(2,2)]
+testPoints = [(-1,1),(0,0),(1,-4), (-2,-1), (-2,-2), (-1,-1), (-3, -1), (-1,-3), (-1,-5), (-5,-3)]
 sortedTP = sort testPoints
+
+otherPoints = [(0,0),(0,3),(1,2),(1,1),(2,2),(3,3),(4,4),(3,1)]
+sortedOP = sort otherPoints
 -- need to make a get x and get y from directions
 
-
+-- There are some changes I need to because this isn't quite the correct implementation
+-- https://www.geeksforgeeks.org/dsa/convex-hull-algorithm/
 grahamScan [] = listToDirections []
 grahamScan (x:xs) = grahamScanSupport (x:xs) []
                      where 
+                        grahamScanSupport (x:xs) [] = grahamScanSupport xs [x]
                         grahamScanSupport [] y = listToDirections y
-                        grahamScanSupport (x:[]) y = listToDirections (y ++ [x])
-                        grahamScanSupport (x:z:[]) y = listToDirections (y ++ [x] ++ [z]) --y represents the stack in this case
-                        grahamScanSupport (x:xs) y
-                            | checkIfLeft calculateDirection x (xs !!0) (xs!!1) = grahamScanSupport xs (y++ [x])
-                            | length y > 1 && (snd x) <= 0 && (snd (xs!!0)) <= 0 && (snd (xs!!1) ) <=0 = grahamScanSupport xs (x:y)
-                            | otherwise = grahamScanSupport xs (y++ [x])
+                        grahamScanSupport (x:[]) y = listToDirections (x:y)
+                        grahamScanSupport (x:z:[]) y 
+                            | length y > 1 && snd x <=0 && snd z <= 0= listToDirections y
+                            | otherwise =  listToDirections (x:(z:y)) --y represents the stack in this case
+                        grahamScanSupport (x:xs) (y:ys)
+                            | length (y:ys) > 2 && checkIfLeft calculateDirection (y) (ys!!0) (ys!!1) = grahamScanSupport xs (x:ys)
+                            | length y > 1 && (snd y) <= 0 && (snd (ys!!0)) <= 0 && (snd (ys!!1) ) <=0 = grahamScanSupport xs (x:ys)
+                            | otherwise = grahamScanSupport xs (x:(y:ys))
