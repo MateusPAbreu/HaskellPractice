@@ -149,6 +149,10 @@ checkIfLeft dir a b c = if dir a b c == LineLeft a b c
                         then True
                         else False
 
+checkIfRight dir a b c = if dir a b c == LineRight a b c
+                        then True
+                        else False
+
 
 points = [(0,0),(1,0),(1,1),(2,1),(2,0),(-1,0)]
 lowestY = lowestCoordinate points;
@@ -170,9 +174,9 @@ grahamScan (x:xs) = grahamScanSupport (x:xs) []
                         grahamScanSupport [] y = listToDirections y
                         grahamScanSupport (x:[]) y = listToDirections (x:y)
                         grahamScanSupport (x:z:[]) y 
-                            | length y > 1 && snd x <=0 && snd z <= 0= listToDirections y
+                            | length y > 1 && snd x >=0 && snd z >= 0= listToDirections y
                             | otherwise =  listToDirections (x:(z:y)) --y represents the stack in this case
                         grahamScanSupport (x:xs) (y:ys)
                             | length (y:ys) > 2 && checkIfLeft calculateDirection (y) (ys!!0) (ys!!1) = grahamScanSupport xs (x:ys)
-                            | length y > 1 && (snd y) <= 0 && (snd (ys!!0)) <= 0 && (snd (ys!!1) ) <=0 = grahamScanSupport xs (x:ys)
+                            | length y > 1 && (snd y) >= 0 && (snd (ys!!0)) >= 0 && (snd (ys!!1) ) <=0 = grahamScanSupport xs (x:ys)
                             | otherwise = grahamScanSupport xs (x:(y:ys))
