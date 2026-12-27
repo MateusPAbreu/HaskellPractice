@@ -13,4 +13,4 @@ main = mainWith myFunction
                  [input, output] -> interactWith function input output
                  _ -> putStrLn "error: exactly two arguments needed"
 
-          myFunction = id
+          myFunction = interactWith
